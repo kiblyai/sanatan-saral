@@ -141,4 +141,7 @@ The fonts it uses are in `tools/og-fonts` (SIL Open Font License).
 - `content/en.py` has the Roman pronunciation, word meanings, translation and "In simple words" for each verse;
   `content/hi.py` the same in Hindi; `content/<code>.py` for other languages (translation and explanation).
   `content/variants.py` lists other readings shown on a verse's page. Page words per language are in `langs.py`.
+- Gujarati, Telugu, Kannada, Malayalam and Bengali pages also show the text in their own script, converted from the
+  Devanagari at build time (`pip install indic_transliteration`); Tamil pages show the Roman pronunciation instead, since
+  Tamil script cannot show the Awadhi sounds. Hindi and Marathi readers read the Devanagari itself.
 - The furniture (menu, footer) is copied from each language's `dvadasha-jyotirlinga-stotram.html`.

@@ -48,7 +48,29 @@ VAR = load(os.path.join(HERE, 'content', 'variants.py'))['V']
 LANGS = [l for l in LG.ORDER if l in LG.L and (l == 'en' or os.path.exists(os.path.join(HERE, 'content', l + '.py')))]
 CONTENT = {'en': EN_C}
 for l in LANGS[1:]:
-    CONTENT[l] = load(os.path.join(HERE, 'content', l + '.py'))['U']
+    # a language file may give each verse as (translation, explanation) instead of a dict
+    CONTENT[l] = {k: (dict(tr=v[0], simple=v[1]) if isinstance(v, tuple) else v)
+                  for k, v in load(os.path.join(HERE, 'content', l + '.py'))['U'].items()}
+
+# Telugu, Kannada, Malayalam, Gujarati and Bengali pages also give the text in their own script, converted from the
+# Devanagari (pip install indic_transliteration). Tamil script cannot show the Awadhi sounds well, so Tamil pages give
+# the Roman pronunciation, as English does.
+SCRIPT = {'gu': 'GUJARATI', 'te': 'TELUGU', 'kn': 'KANNADA', 'ml': 'MALAYALAM', 'bn': 'BENGALI'}
+
+
+def local(lang, t):
+    from indic_transliteration import sanscript
+    if lang != 'bn':
+        t = t.replace('\u093c', '')                       # nukta: ड़ ढ़ are written ड ढ in these scripts
+    if lang in ('te', 'kn', 'ml'):
+        t = t.replace('ँ', 'ं')                            # chandrabindu: written as anusvara
+    if lang == 'ml':                                       # Malayalam writes the nasal itself before a consonant: സങ്കട
+        for nasal, group in (('ङ', 'कखगघ'), ('ञ', 'चछजझ'), ('ण', 'टठडढ'), ('न', 'तथदध'), ('म', 'पफबभ')):
+            t = re.sub('ं(?=[%s])' % group, nasal + '्', t)
+    out = sanscript.transliterate(t, sanscript.DEVANAGARI, getattr(sanscript, SCRIPT[lang]))
+    if lang == 'bn':                                       # Bengali writes ya after a vowel as য়
+        out = re.sub(r'(?<=[^\s্])য(?!়)', 'য়', out)
+    return out
 
 
 def check():
@@ -125,7 +147,9 @@ def article(lang, u, own_page):
     out = ('<article class="verse" id="v-%s-%s">\n' % (SLUG, uid)
            + '<div class="v-head"><h3>%s</h3>%s</div>\n' % (sp(lang, label(lang, u)), src)
            + '<p class="skt">%s</p>\n' % dev_html(u)
-           + ('' if lang in NO_ROMAN else '<p class="iast">%s</p>\n' % '<br/>'.join(e(x.strip()) for r in E['roman'] for x in r.split(','))))
+           + ('' if lang in NO_ROMAN else
+              '<p class="%s" style="line-height:1.8;color:var(--ink-2);font-size:1.05rem">%s</p>\n' % (lang, '<br/>'.join(e(local(lang, x)) for x in dev_html(u).split('<br/>'))) if lang in SCRIPT else
+              '<p class="iast">%s</p>\n' % '<br/>'.join(e(x.strip()) for r in E['roman'] for x in r.split(','))))
     if own_page and C.get('words'):
         out += ('<details class="words" open data-plain><summary>%s</summary><dl>%s</dl></details>\n'
                 % (sp(lang, W(lang, 'words')), ''.join('<dt>%s</dt><dd>%s</dd>' % (e(a), sp(lang, b)) for a, b in C['words'])))
@@ -197,7 +221,10 @@ def verse_page(lang, i):
     C = CONTENT[lang][u['id']]
     page = page_of(u['id'])
     name = W(lang, 'name')
-    first = EN_C[u['id']]['roman'][0].split(',')[0] if lang == 'en' else u['lines'][0]
+    if lang in ('en', 'ta'):
+        first = EN_C[u['id']]['roman'][0].split(',')[0]
+    else:
+        first = local(lang, u['lines'][0]) if lang in SCRIPT else u['lines'][0]
     title = '%s %s: %s – %s' % (name, label(lang, u), first, W(lang, 'meaning'))
     headline = '%s %s: %s' % (name, label(lang, u), first)
     desc = shorten(C['tr']) + W(lang, 'page_desc')
