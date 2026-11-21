@@ -129,3 +129,16 @@ The fonts it uses are in `tools/og-fonts` (SIL Open Font License).
 
 - `/es/ /ru/ /de/ /fr/ /ja/ /it/ /id/ /zh/ /pt/ /pl/ /nl/`: a home page and a Gita overview each, linked from every English
   and Indian-language home and Gita page. Judge them by the `intl-test` content group before writing more.
+
+## Hanuman Chalisa
+
+- `python3 tools/hanuman-chalisa/build.py`, then `python3 tools/split_languages.py`, writes `hanuman-chalisa.html` (the
+  whole text) and one page per verse (`hanuman-chalisa-doha-1.html`, `-doha-2`, `-1` to `-40`, `-closing-doha`) in
+  English and in every language with a content file, and adds them to the sitemap, search index, llms.txt and the
+  "Key mantras" section of each home page. Safe to run again; it rewrites only its own pages.
+- `text.json` is the Gita Press text, read by `make_text.py` from a public copy and compared with three more (see
+  `tools/hanuman-chalisa/SOURCES.md`). Never type the Awadhi by hand.
+- `content/en.py` has the Roman pronunciation, word meanings, translation and "In simple words" for each verse;
+  `content/hi.py` the same in Hindi; `content/<code>.py` for other languages (translation and explanation).
+  `content/variants.py` lists other readings shown on a verse's page. Page words per language are in `langs.py`.
+- The furniture (menu, footer) is copied from each language's `dvadasha-jyotirlinga-stotram.html`.
