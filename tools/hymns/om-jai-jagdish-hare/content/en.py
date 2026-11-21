@@ -1,0 +1,55 @@
+U = {
+'refrain': dict(roman=['Om jai Jagdish Hare, prabhu! jai Jagdish Hare', 'Bhaktajanonke sankat chhinmein door kare'],
+    words=[('जगदीश', 'Lord of the world'), ('हरे', 'O Hari (Vishnu)'), ('प्रभु', 'Lord'), ('भक्तजनोंके संकट', "the troubles of his devotees"),
+           ('छिनमें', 'in a moment'), ('दूर करे', 'removes')],
+    tr='Om, victory to you, Lord of the world, O Hari! You remove the troubles of your devotees in a moment.',
+    simple='This refrain is sung before and after every verse. Jagdish (jagat + ish) means Lord of the world, and Hare calls on Hari, '
+           'Vishnu. The aarti was written around 1870 by Pandit Shardha Ram Phillauri, a writer from Punjab, and is now sung at '
+           'the close of worship in temples and homes around the world.'),
+'1': dict(roman=['Jo dhyavai phal pavai, dukh vinasai manka', 'Sukh-sampati ghar aavai, kasht mitai tanka'],
+    words=[('जो ध्यावै', 'whoever meditates on you'), ('फल पावै', 'receives the fruit'), ('दुख विनसै मनका', 'the sorrow of the mind vanishes'),
+           ('सुख-सम्पति', 'happiness and prosperity'), ('घर आवै', 'come into the home'), ('कष्ट मिटै तनका', 'the pain of the body ends')],
+    tr="Whoever meditates on you receives the fruit: the mind's sorrow vanishes, happiness and prosperity come into the home, and "
+       "the body's pain ends.",
+    simple='To meditate here means to keep God steadily in mind. The verse promises relief for both the mind (man) and the body '
+           '(tan), the two places where people suffer.'),
+'2': dict(roman=['Mat-pita tum mere, sharan gahun kiski', 'Tum bin aur na dooja, aas karun jiski'],
+    words=[('मात-पिता तुम मेरे', 'you are my mother and father'), ('शरण गहूँ किसकी', 'whose shelter should I take?'), ('तुम बिन', 'without you'),
+           ('और न दूजा', 'there is no one else'), ('आस करूँ जिसकी', 'in whom I could hope')],
+    tr='You are my mother and father; whose shelter should I seek? Without you there is no one else in whom I could place my hope.',
+    simple='A child in trouble runs to its parents without stopping to think. The singer turns to God in the same way: there is no '
+           'one else to go to.'),
+'3': dict(roman=['Tum puran Paramatma, tum antaryami', 'Parabrahm Parameshvar, tum sabke svami'],
+    words=[('तुम पूरन परमात्मा', 'you are the complete, Supreme Self'), ('अन्तर्यामी', 'the one who lives within and knows every heart'),
+           ('पारब्रह्म', 'the Supreme Brahman, beyond everything'), ('परमेश्वर', 'the highest Lord'), ('तुम सबके स्वामी', 'you are the master of all')],
+    tr='You are the complete Supreme Self, living within every heart. You are the Supreme Brahman, the highest Lord, the master of all.',
+    simple='This verse uses words from the Upanishads: Brahman, the one reality behind everything, and antaryami, the inner guide who '
+           'knows our thoughts. The aarti is simple to sing, but its ideas are deep.'),
+'4': dict(roman=['Tum karunake sagar, tum palan-karta', 'Main murakh khal kami, kripa karo bharta'],
+    words=[('करुणाके सागर', 'ocean of compassion'), ('पालन-कर्ता', 'the one who sustains all'), ('मैं मूरख', 'I am foolish'), ('खल', 'wicked'),
+           ('कामी', 'full of desires'), ('कृपा करो', 'have mercy'), ('भर्ता', 'O protector')],
+    tr='You are an ocean of compassion, the one who sustains all. I am foolish, wicked and full of desires: have mercy on me, my protector.',
+    simple="The singer is honest about their own faults. Humility before God is not hating oneself; it is the first step to becoming better."),
+'5': dict(roman=['Tum ho ek agochar, sabke pranpati', 'Kis bidhi milun dayamay! main tumko kumati'],
+    words=[('तुम हो एक', 'you are the One'), ('अगोचर', 'beyond the reach of the senses'), ('सबके प्राणपती', 'the lord of every life'),
+           ('किस बिधि', 'in what way'), ('मिलूँ', 'can I meet'), ('दयामय', 'O merciful one'), ('कुमती', 'I, of foolish mind')],
+    tr='You are the One beyond the senses, the lord of every living being. O merciful one, how can I, so foolish, ever meet you?',
+    simple='God cannot be seen with the eyes (agochar), so how can anyone reach Him? The next verse gives the answer: by His own grace.'),
+'6': dict(roman=['Deenbandhu dukhharta, tum Thakur mere', 'Apne hath uthao, dvar pada tere'],
+    words=[('दीनबन्धु', 'friend of the helpless'), ('दुखहर्ता', 'remover of sorrow'), ('तुम ठाकुर मेरे', 'you are my Lord'),
+           ('अपने हाथ उठाओ', 'lift me up with your own hands'), ('द्वार पड़ा तेरे', 'I lie at your door')],
+    tr='Friend of the helpless, remover of sorrow, you are my Lord. Lift me up with your own hands; I lie at your door.',
+    simple='Thakur is a loving word for God, used especially for Krishna. The singer has done all they can and now simply waits at '
+           "God's door, asking to be lifted up."),
+'7': dict(roman=['Vishay-vikar mitao, pap haro deva', 'Shraddha-bhakti badhao, santanki seva'],
+    words=[('विषय-विकार', 'cravings for pleasure and the faults they bring'), ('मिटाओ', 'wipe away'), ('पाप हरो', 'take away my wrongs'),
+           ('देवा', 'O God'), ('श्रद्धा-भक्ति', 'faith and devotion'), ('बढ़ाओ', 'increase'), ('संतनकी सेवा', 'service of saintly people')],
+    tr='Wipe away my cravings and their faults, take away my wrongs, O God. Increase my faith and devotion, and my service to the saintly.',
+    simple='The aarti ends by asking not for wealth but for a better character: fewer cravings, more faith, and the chance to serve good people.'),
+'tan-man-dhan': dict(roman=['Tan man dhan sab hai tera', 'Tera tujhko arpan, kya lage mera'],
+    words=[('तन मन धन', 'body, mind and wealth'), ('सब है तेरा', 'all are yours'), ('तेरा तुझको अर्पण', 'I offer you what is yours'),
+           ('क्या लागे मेरा', 'what part of it is mine?')],
+    tr='Body, mind and wealth: all of it is yours. I offer you what is already yours; what part of it is mine?',
+    simple='Most families sing this verse while waving the aarti lamp. It sums up the idea of an offering: we cannot give God anything '
+           'that was not His to begin with.'),
+}

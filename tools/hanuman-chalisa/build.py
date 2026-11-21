@@ -250,7 +250,7 @@ def hub_page(lang):
     name = W(lang, 'name')
     crumbs = [(W(lang, 'home'), url(lang, '')), (name, url(lang, page))]
     s = head(furniture(lang), lang, page, W(lang, 'title'), W(lang, 'desc'), W(lang, 'title'), crumbs)
-    s = sub1(r'<p class="kicker">.*?</p>', '<p class="kicker">%s</p>' % sp(lang, W(lang, 'kicker')), s, 'kicker')
+    s = sub1(r'<p class="kicker">.*?</p>', '<p class="kicker"><a href="%s" style="color:inherit">%s</a></p>' % (href(lang, 'prayers.html'), sp(lang, W(lang, 'kicker'))), s, 'kicker')
     s = sub1(r'<h1>.*?</h1>', '<h1>%s</h1>' % sp(lang, W(lang, 'h1')), s, 'h1')
     s = sub1(r'<p class="lede[^"]*">.*?</p>', '<p class="lede %s">%s</p>' % (EN if lang == 'en' else lang, e(W(lang, 'lede'))), s, 'lede')
     cls = EN if lang == 'en' else lang

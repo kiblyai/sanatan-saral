@@ -145,3 +145,15 @@ The fonts it uses are in `tools/og-fonts` (SIL Open Font License).
   Devanagari at build time (`pip install indic_transliteration`); Tamil pages show the Roman pronunciation instead, since
   Tamil script cannot show the Awadhi sounds. Hindi and Marathi readers read the Devanagari itself.
 - The furniture (menu, footer) is copied from each language's `dvadasha-jyotirlinga-stotram.html`.
+
+## Prayers and aartis
+
+- `python3 tools/hymns/build.py`, then `python3 tools/split_languages.py`, writes the Durga Chalisa (a page per verse),
+  Om Jai Jagdish Hare and Ganesh Aarti (one page each), the Shiv Tandav Stotram (a page per verse) and `prayers.html`,
+  which lists them with the Hanuman Chalisa, in all nine languages; and updates the sitemap, search index, llms.txt
+  and a "Prayers and aartis" line under the Hanuman Chalisa line on each home page. Safe to run again.
+- Each hymn is a folder in `tools/hymns/` (`hymn.py`, `langs.py`, `text.json`, `content/`); the builder's docstring
+  says what goes where. To add one: write its source extraction in `make_texts.py`, then the folder. Words shared by
+  all hymn pages are in `tools/hymns/common.py`.
+- Texts: `tools/hymns/SOURCES.md`. Never type the hymn text by hand.
+- Sanskrit hymns get IAST from `tools/gita/translit.py`; Awadhi/Hindi ones take Roman lines from `content/en.py`.
