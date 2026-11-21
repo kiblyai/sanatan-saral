@@ -86,3 +86,46 @@ the Hindi page's title under it); `python3 tools/og_images.py gita-7 kids` remak
 a page title. Pages link to the pictures as `og/<name>.png?v=2`: apps such as WhatsApp keep an old picture for a long
 time, so after remaking pictures that are already shared, raise that number in all pages so the apps fetch the new ones.
 The fonts it uses are in `tools/og-fonts` (SIL Open Font License).
+
+## Publishing (every session, every time)
+
+- This repository is the only copy of the site. Work in a fresh clone or run `git pull` first, change files in place, and
+  commit only what you changed. Never delete the working tree and copy in a folder built elsewhere: on 17 Nov 2026 that
+  removed two days of Kannada and Malayalam work for twenty minutes (fixed in `34db892`).
+- Before pushing, `git pull --rebase`. If anything arrived, check it is not undone by your change.
+- One session publishes at a time. If two sessions are working on the site, the second one waits or works on a branch.
+- Pushing to `main` publishes through GitHub Pages in a minute or two. `.github/workflows/indexnow.yml` then sends the
+  changed pages to Bing (IndexNow), after waiting for the new version to be live. Run that workflow by hand to resubmit
+  every page. Its key file is the 32-character `.txt` file at the site root; do not delete it.
+- After adding many pages, resubmit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+- Keep secrets out of this repository; it is public (GitHub Pages needs that on the free plan). The push-notification
+  private key lives only with the owner.
+
+## Search and AI crawlers
+
+- `robots.txt` allows every crawler and names the AI search crawlers. It blocks only `contact.html?…`, the per-verse
+  "report an error" links, which also carry `rel="nofollow"` (set in `verse-tools.js`).
+- `llms.txt` is a plain map of the site for AI assistants. Add a line when a new section appears.
+
+## Analytics
+
+- Google Analytics `G-4CG3165QMS`. Opening any page with `?notrack=1` stops counting visits from that browser
+  (`?notrack=0` undoes it); the switch is the small script just before the analytics tag on every page.
+- Events worth knowing: `banner_view` and `banner_click` (home-page festival banner), `card_status`, `card_share`,
+  `card_link_share` (festival card maker), `card_download` (Diwali card), `intl_to_english` and `intl_request_more`
+  (the overseas test pages, content group `intl-test`), `listen_verse`, `switch_language`.
+
+## Festivals
+
+- Festival pages: `gita-jayanti.html`, `makar-sankranti.html`, `vasant-panchami.html`, `maha-shivaratri.html`, `holi.html`
+  (English and Hindi written; other languages follow the same files in each folder) and `diwali.html`.
+- `festival-card.html?f=gita|sankranti|vasant|shivaratri|holi` is one card maker for all of them. Each festival's colours,
+  greetings and messages are in the `F` object in its script.
+- The home-page banner (the `fest2` block on every language's `index.html`) shows the next festival from 40 days before.
+  Its festival list and dates are in that block's `F` array. To retire it, remove the `fest2` block from each home page.
+- Dates come from Drik Panchang for New Delhi and Raleigh, NC (the calendar page lists the source).
+
+## Overseas test pages
+
+- `/es/ /ru/ /de/ /fr/ /ja/ /it/ /id/ /zh/ /pt/ /pl/ /nl/`: a home page and a Gita overview each, linked from every English
+  and Indian-language home and Gita page. Judge them by the `intl-test` content group before writing more.
