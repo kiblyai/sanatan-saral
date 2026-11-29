@@ -157,3 +157,7 @@ The fonts it uses are in `tools/og-fonts` (SIL Open Font License).
   all hymn pages are in `tools/hymns/common.py`.
 - Texts: `tools/hymns/SOURCES.md`. Never type the hymn text by hand.
 - Sanskrit hymns get IAST from `tools/gita/translit.py`; Awadhi/Hindi ones take Roman lines from `content/en.py`.
+- The Isha, Kena and Mandukya Upanishads use the same builder (hymn.py `PARENT = 'upanishads.html'`): hubs
+  `isha-upanishad.html`, `kena-upanishad.html`, `mandukya-upanishad.html`, a page per verse, and a link under each
+  chapter of `upanishads.html`. Texts from `tools/hymns/make_upanishads.py`. Hand-made verse pages listed in `KEEP`
+  are not rewritten; a second row of links is added to them between `<!--series:...-->` markers.

@@ -35,6 +35,7 @@ GL = module(os.path.join(TOOLS, 'gita', 'langs.py'), 'gitalangs')
 SITE = 'https://sanatan.space/'
 EN = 'en xg xt xm xa xb xk xl'
 DEV = '०१२३४५६७८९'
+D2A = str.maketrans(DEV, '0123456789')
 BTN_EN = dict(listen='▶ Listen to recitations', wa='Share on WhatsApp', copy='Copy', save='☆ Save', img='🖼 Picture')
 SCRIPT = {'gu': 'GUJARATI', 'te': 'TELUGU', 'kn': 'KANNADA', 'ml': 'MALAYALAM', 'bn': 'BENGALI'}
 NO_ROMAN = {'hi', 'mr'}
@@ -76,6 +77,9 @@ class Hymn:
         self.dir = folder
         cfg = load(os.path.join(folder, 'hymn.py'))
         self.slug, self.script, self.single, self.yt = cfg['SLUG'], cfg['SCRIPT'], cfg['SINGLE'], cfg['YT']
+        self.parent = cfg.get('PARENT', 'prayers.html')     # the page above the hub; only prayers.html hubs are listed there
+        self.keep = set(cfg.get('KEEP', []))
+        self.chapter = cfg.get('CHAPTER')                  # verse pages written by hand elsewhere: linked to, not rewritten
         self.text = json.load(open(os.path.join(folder, 'text.json'), encoding='utf-8'))['units']
         self.ids = [u['id'] for u in self.text]
         self.L = load(os.path.join(folder, 'langs.py'))['L']
@@ -117,7 +121,10 @@ class Hymn:
 
     def label(self, lang, u):
         t = self.L[lang]['labels'][u['kind']]
-        return t.format(n=num(lang, u['id'])) if '{n}' in t else t
+        return t.format(n=num(lang, u['id'].replace('-', '.'))) if '{n}' in t else t
+
+    def parent_name(self, lang):
+        return self.L[lang].get('parent_name') or self.W(lang, 'kicker')
 
     def page_of(self, uid):
         return '%s-%s.html' % (self.slug, uid)
@@ -127,7 +134,12 @@ class Hymn:
 
     def _dev_html(self, u):
         L = list(u['lines'])
-        n = ('॥%s॥' % ''.join(DEV[int(c)] for c in u['id'])) if u['id'].isdigit() else '॥'
+        last = u['id'].split('-')[-1]
+        n = ('॥%s॥' % ''.join(DEV[int(c)] for c in last)) if last.isdigit() else '॥'
+        if u['kind'] == 'mantra':       # lines carry the source's own dandas
+            return '<br/>'.join(L) + ' ' + n
+        if u['kind'] == 'shanti':
+            return '<br/>'.join(L)
         if u['kind'] == 'shloka':
             return '%s<br/>%s ।<br/>%s<br/>%s %s' % (L[0], L[1], L[2], L[3], n)
         if len(L) == 2:
@@ -141,7 +153,7 @@ class Hymn:
         if lang in SCRIPT:
             return [local(lang, x, self.script == 'sanskrit') for x in self.dev_html(u).split('<br/>')]
         if self.script == 'sanskrit':
-            return [iast(x.replace('-', '')) for x in u['lines']]
+            return [iast(x.replace('-', '')).translate(D2A) for x in u['lines']]     # pluta ३ → 3
         return self.content['en'][u['id']]['roman']
 
     # ---- page parts ----
@@ -194,11 +206,13 @@ class Hymn:
         name = self.W(lang, 'name')
         first = self.roman_lines(lang, u)[0] if lang in ('en', 'ta') or lang in SCRIPT else u['lines'][0]
         first = first.rstrip(' ।॥-').split(',')[0]
+        if self.parent != 'prayers.html' and len(first.split()) > 6:     # Upanishad prose: a long first line
+            first = ' '.join(first.split()[:5]) + '…'
         headline = '%s %s: %s' % (name, self.label(lang, u), first)
         title = '%s – %s' % (headline, self.W(lang, 'meaning'))
         desc = shorten(C['tr']) + self.W(lang, 'page_desc')
         hub = href(lang, self.slug + '.html')
-        crumbs = [(self.W(lang, 'home'), url(lang, '')), (self.W(lang, 'kicker'), url(lang, 'prayers.html')),
+        crumbs = [(self.W(lang, 'home'), url(lang, '')), (self.parent_name(lang), url(lang, self.parent)),
                   (name, url(lang, self.slug + '.html')), (headline, url(lang, page))]
         s = head(furniture(lang), lang, page, title, desc, headline, crumbs, self.image, self.langs)
         s = sub1(r'<p class="kicker">.*?</p>', '<p class="kicker"><a href="%s#v-%s-%s" style="color:inherit">%s</a></p>' % (hub, self.slug, u['id'], self.sp(lang, name)), s, 'kicker')
@@ -217,13 +231,13 @@ class Hymn:
     def hub_page(self, lang):
         page = self.slug + '.html'
         name = self.W(lang, 'name')
-        crumbs = [(self.W(lang, 'home'), url(lang, '')), (self.W(lang, 'kicker'), url(lang, 'prayers.html')), (name, url(lang, page))]
+        crumbs = [(self.W(lang, 'home'), url(lang, '')), (self.parent_name(lang), url(lang, self.parent)), (name, url(lang, page))]
         s = head(furniture(lang), lang, page, self.W(lang, 'title'), self.W(lang, 'desc'), self.W(lang, 'title'), crumbs, self.image, self.langs)
-        s = sub1(r'<p class="kicker">.*?</p>', '<p class="kicker"><a href="%s" style="color:inherit">%s</a></p>' % (href(lang, 'prayers.html'), self.sp(lang, self.W(lang, 'kicker'))), s, 'kicker')
+        s = sub1(r'<p class="kicker">.*?</p>', '<p class="kicker"><a href="%s" style="color:inherit">%s</a></p>' % (href(lang, self.parent), self.sp(lang, self.parent_name(lang))), s, 'kicker')
         s = sub1(r'<h1>.*?</h1>', '<h1>%s</h1>' % self.sp(lang, self.W(lang, 'h1')), s, 'h1')
         s = sub1(r'<p class="lede[^"]*">.*?</p>', '<p class="lede %s">%s</p>' % (self.cls(lang), e(self.W(lang, 'lede'))), s, 'lede')
         toc = '' if self.single else '<div class="toc">%s</div>\n' % ''.join(
-            '<a href="#v-%s-%s">%s</a>' % (self.slug, u['id'], e(num(lang, u['id']) if u['id'].isdigit() else self.label(lang, u))) for u in self.text)
+            '<a href="#v-%s-%s">%s</a>' % (self.slug, u['id'], e(num(lang, u['id'].replace('-', '.')) if re.fullmatch(r'[\d-]+', u['id']) else self.label(lang, u))) for u in self.text)
         main = ('<main class="wrap">\n<section id="verses">\n<div class="sec-head">\n'
                 + '<p class="eyebrow">%s</p>\n' % self.sp(lang, self.W(lang, 'eyebrow'))
                 + '<h2>%s</h2>\n' % self.sp(lang, name)
@@ -232,7 +246,7 @@ class Hymn:
                 + '<div class="stack" style="margin-top:1.2rem">\n'
                 + '\n'.join(self.article(lang, u, self.single, not self.single) for u in self.text) + '\n</div>\n'
                 + '<p class="note" style="margin-top:1.4rem">%s</p>\n' % self.sp(lang, self.W(lang, 'note'))
-                + '<p style="margin-top:1rem"><a class="more" href="%s">%s</a></p>\n</section>\n</main>' % (href(lang, 'prayers.html'), self.sp(lang, self.W(lang, 'kicker') + ' →')))
+                + '<p style="margin-top:1rem"><a class="more" href="%s">%s</a></p>\n</section>\n</main>' % (href(lang, self.parent), self.sp(lang, self.parent_name(lang) + ' →')))
         return page, sub1(r'<main class="wrap vpage">.*?</main>', main, s, 'main')
 
     def build(self):
@@ -243,9 +257,31 @@ class Hymn:
             write(lang, page, s); urls.append(url(lang, page))
             if not self.single:
                 for i in range(len(self.text)):
+                    if self.text[i]['id'] in self.keep:
+                        self.patch_kept(lang, i)
+                        continue
                     page, s = self.verse_page(lang, i)
                     write(lang, page, s); urls.append(url(lang, page))
         return urls
+
+    def patch_kept(self, lang, i):
+        """A verse page written by hand for another part of the site keeps its own text; below it goes a second row of
+        links, to the verses before and after it here and to this hub (between markers, so a rebuild replaces it)."""
+        u = self.text[i]
+        path = self.page_of(u['id']) if lang == 'en' else os.path.join(lang, self.page_of(u['id']))
+        if not os.path.exists(path):
+            return
+        s = open(path, encoding='utf-8').read()
+        s = re.sub(r'<!--series:%s-->.*?<!--/series-->\n' % re.escape(self.slug), '', s, flags=re.S)
+        nav = ''
+        if i > 0:
+            nav += '<a class="vnav-prev" href="%s">%s</a>' % (href(lang, self.page_of(self.ids[i - 1])), self.sp(lang, '← ' + self.label(lang, self.text[i - 1])))
+        if i < len(self.text) - 1:
+            nav += '<a class="vnav-next" href="%s">%s</a>' % (href(lang, self.page_of(self.ids[i + 1])), self.sp(lang, self.label(lang, self.text[i + 1]) + ' →'))
+        block = ('<!--series:%s--><nav class="vnav" aria-label="%s">%s</nav>\n' % (self.slug, html.escape(self.W(lang, 'name')), nav)
+                 + '<p class="vback"><a class="more" href="%s#v-%s-%s">%s</a></p><!--/series-->\n' % (href(lang, self.slug + '.html'), self.slug, u['id'], self.sp(lang, self.W(lang, 'vback'))))
+        k = s.index('</main>')
+        write(lang, self.page_of(u['id']), s[:k] + block + s[k:])
 
     def search_entries(self):
         page = self.slug + '.html'
@@ -328,7 +364,8 @@ def prayer_list():
     hc = module(os.path.join(TOOLS, 'hanuman-chalisa', 'langs.py'), 'hclangs').L
     items = [('hanuman-chalisa', {l: (hc[l]['name'], hc[l]['lede']) for l in hc if os.path.exists(href(l, 'hanuman-chalisa.html').lstrip('/'))})]
     for h in HYMNS:
-        items.append((h.slug, {l: (h.L[l]['name'], h.L[l]['lede']) for l in h.langs}))
+        if h.parent == 'prayers.html':
+            items.append((h.slug, {l: (h.L[l]['name'], h.L[l]['lede']) for l in h.langs}))
     return items
 
 
@@ -379,14 +416,15 @@ def update_search():
 def update_llms():
     s = open('llms.txt', encoding='utf-8').read()
     lines = s.split('\n')
-    anchor = next(k for k, l in enumerate(lines) if '(%shanuman-chalisa.html)' % SITE in l)
-    add = []
-    for slug, title, desc in [('prayers', CM.C['en']['p_title'], CM.C['en']['p_desc'])] + [(h.slug, h.L['en']['title'], h.L['en']['desc']) for h in HYMNS]:
-        if '(%s%s.html)' % (SITE, slug) not in s:
-            add.append('- [%s](%s%s.html): %s' % (title, SITE, slug, desc))
-    if add:
+    groups = [('hanuman-chalisa.html', [('prayers', CM.C['en']['p_title'], CM.C['en']['p_desc'])]
+               + [(h.slug, h.L['en']['title'], h.L['en']['desc']) for h in HYMNS if h.parent == 'prayers.html'])]
+    for parent in sorted({h.parent for h in HYMNS} - {'prayers.html'}):
+        groups.append((parent, [(h.slug, h.L['en']['title'], h.L['en']['desc']) for h in HYMNS if h.parent == parent]))
+    for after, items in groups:
+        anchor = next(k for k, l in enumerate(lines) if '(%s%s)' % (SITE, after) in l)
+        add = ['- [%s](%s%s.html): %s' % (t, SITE, slug, d) for slug, t, d in items if '(%s%s.html)' % (SITE, slug) not in s]
         lines[anchor + 1:anchor + 1] = add
-        open('llms.txt', 'w', encoding='utf-8').write('\n'.join(lines))
+    open('llms.txt', 'w', encoding='utf-8').write('\n'.join(lines))
 
 
 def link_home():
@@ -406,9 +444,28 @@ def link_home():
         open(path, 'w', encoding='utf-8').write(s[:m.end()] + line + s[m.end():])
 
 
+def link_parents():
+    """In a parent page other than prayers.html, a line under each hymn's chapter (hymn.py CHAPTER, langs.py from_parent)."""
+    for h in HYMNS:
+        if h.parent == 'prayers.html':
+            continue
+        for lang in h.langs:
+            path = h.parent if lang == 'en' else '%s/%s' % (lang, h.parent)
+            if not os.path.exists(path):
+                continue
+            s = open(path, encoding='utf-8').read()
+            mark = '<!--full:%s-->' % h.slug
+            line = '%s<p style="margin-top:.9rem"><a class="more" href="%s">%s</a></p>\n' % (mark, href(lang, h.slug + '.html'), h.sp(lang, h.L[lang]['from_parent']))
+            s = re.sub(re.escape(mark) + r'.*?\n', '', s)
+            i = s.index('<div class="chapter" id="%s">' % h.chapter)
+            j = s.find('<div class="chapter"', i + 10)
+            j = s.rindex('</div>', i, j if j > 0 else s.index('</main>'))
+            write(lang, h.parent, s[:j] + line + s[j:])
+
+
 HYMNS = [Hymn(d) for d in sorted(glob.glob(os.path.join(HERE, '*'))) if os.path.exists(os.path.join(d, 'hymn.py'))
          and os.path.exists(os.path.join(d, 'content', 'en.py')) and os.path.exists(os.path.join(d, 'content', 'hi.py'))]
-ORDER_PREF = ['durga-chalisa', 'om-jai-jagdish-hare', 'shiv-tandav-stotram', 'ganesh-aarti']
+ORDER_PREF = ['durga-chalisa', 'om-jai-jagdish-hare', 'shiv-tandav-stotram', 'ganesh-aarti', 'isha-upanishad', 'kena-upanishad', 'mandukya-upanishad']
 HYMNS.sort(key=lambda h: ORDER_PREF.index(h.slug) if h.slug in ORDER_PREF else 99)
 
 
@@ -423,6 +480,7 @@ def main():
     update_search()
     update_llms()
     link_home()
+    link_parents()
     print('%d pages: %s' % (len(urls), ', '.join('%s (%s)' % (h.slug, ' '.join(h.langs)) for h in HYMNS)))
 
 
