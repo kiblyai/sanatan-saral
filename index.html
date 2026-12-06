@@ -517,35 +517,6 @@ document.addEventListener('click',function(e){
 <style id="tap-css">/* Tap targets: on touch screens every shared button and link is at least 44px tall (WCAG 2.5.5 / Google's   mobile guidance). Desktop pointers are unchanged. */@media (pointer:coarse){.topnav a,.bar nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}details.menu>summary{min-height:44px;display:flex;align-items:center}.k-won-more a{display:inline-flex;align-items:center;min-height:44px}.menu-group a{display:flex;align-items:center;min-height:44px}.menu-size button{min-width:44px;min-height:44px}.lang button{min-height:44px}button.print-btn,button.sp-btn{min-width:44px;min-height:44px}footer a{display:inline-flex;align-items:center;min-height:44px}a.more{display:inline-flex;align-items:center;min-height:44px}.k-btn{min-height:44px}}</style>
 </head>
 <body>
-<!-- fest-banner -->
-<style>
-.fest{margin:0 -16px;background:linear-gradient(90deg,#2a1452,#5a1f4e 60%,#7a2a2a);color:#fff7e6;padding:.7rem max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .9rem;text-align:center}
-.fest b{font-size:1.05rem;color:#ffd56b}
-.fest a{display:inline-flex;align-items:center;min-height:40px;padding:.3rem .9rem;border-radius:99px;font-weight:700;font-size:.92rem;text-decoration:none;background:#ffd56b;color:#2a1452}
-.fest a.alt{background:transparent;color:#fff7e6;border:1.5px solid rgba(255,247,230,.6)}
-.fest a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media print{.fest{display:none}}
-</style>
-<div aria-label="Upcoming festival" class="fest" hidden="" id="fest2" role="region"><b id="fest2-t"></b><a href="festival-card.html" id="fest2-card"></a><a class="alt" href="calendar.html" id="fest2-page"></a></div>
-<script>(function(){if(document.getElementById('fest'))return;var el=document.getElementById('fest2');if(!el)return;
-var L=['en','hi','gu','te','mr','ta','bn','kn','ml'],X={gu:'xg',te:'xt',mr:'xm',ta:'xa',bn:'xb',kn:'xk',ml:'xl'};
-var F=[['gita','gita-jayanti.html','📖',[2026,11,20],['Gita Jayanti','गीता जयन्ती','ગીતા જયંતી','గీతా జయంతి','गीता जयंती','கீதா ஜெயந்தி','গীতা জয়ন্তী','ಗೀತಾ ಜಯಂತಿ','ഗീതാ ജയന്തി']],
-['sankranti','makar-sankranti.html','🪁',[2027,0,15],['Makar Sankranti','मकर संक्रान्ति','ઉત્તરાયણ','సంక్రాంతి','मकर संक्रांत','பொங்கல்','পৌষ সংক্রান্তি','ಮಕರ ಸಂಕ್ರಾಂತಿ','മകരസംക്രാന്തി']],
-['vasant','vasant-panchami.html','🌼',[2027,1,11],['Vasant Panchami','वसन्त पंचमी','વસંત પંચમી','వసంత పంచమి','वसंत पंचमी','வசந்த பஞ்சமி','সরস্বতী পূজা','ವಸಂತ ಪಂಚಮಿ','വസന്ത പഞ്ചമി']],
-['shivaratri','maha-shivaratri.html','🔱',[2027,2,6],['Maha Shivaratri','महाशिवरात्रि','મહાશિવરાત્રિ','మహాశివరాత్రి','महाशिवरात्री','மகா சிவராத்திரி','মহাশিবরাত্রি','ಮಹಾಶಿವರಾತ್ರಿ','മഹാശിവരാത്രി']],
-['holi','holi.html','🎨',[2027,2,22],['Holi','होली','હોળી','హోలీ','होळी','ஹோலி','দোলযাত্রা','ಹೋಳಿ','ഹോളി']]];
-var IN=[function(x,n){return x+' in '+n+' days'},function(x,n){return x+' में '+n+' दिन'},function(x,n){return x+': હવે '+n+' દિવસ'},function(x,n){return x+': ఇంకా '+n+' రోజులు'},function(x,n){return x+': आणखी '+n+' दिवस'},function(x,n){return x+': இன்னும் '+n+' நாட்கள்'},function(x,n){return x+': আর '+n+' দিন'},function(x,n){return x+': ಇನ್ನು '+n+' ದಿನ'},function(x,n){return x+': ഇനി '+n+' ദിവസം'}];
-var TM=['Tomorrow: ','कल: ','આવતી કાલે: ','రేపు: ','उद्या: ','நாளை: ','কাল: ','ನಾಳೆ: ','നാളെ: '],TD=['Today: ','आज: ','આજે: ','ఈ రోజు: ','आज: ','இன்று: ','আজ: ','ಇಂದು: ','ഇന്ന്: '];
-var CARD=['Make a free greeting card','निःशुल्क शुभकामना कार्ड बनाएँ','મફત શુભેચ્છા કાર્ડ બનાવો','ఉచిత శుభాకాంక్షల కార్డ్ తయారు చేయండి','मोफत शुभेच्छा कार्ड बनवा','இலவச வாழ்த்து அட்டை உருவாக்குங்கள்','বিনামূল্যে শুভেচ্ছা কার্ড বানান','ಉಚಿತ ಶುಭಾಶಯ ಪತ್ರ ಮಾಡಿ','സൗജന്യ ആശംസാകാർഡ് ഉണ്ടാക്കൂ'];
-var MEAN=['What it means →','इसका अर्थ →','તેનો અર્થ →','దీని అర్థం →','याचा अर्थ →','இதன் பொருள் →','এর অর্থ →','ಇದರ ಅರ್ಥ →','ഇതിന്റെ അർത്ഥം →'];
-function sp(a){var en='en'+L.slice(2).map(function(l){return ' '+X[l]}).join('');return L.map(function(l,i){return '<span class="'+(i===0?en:l)+'">'+a[i]+'</span>'}).join('')}
-var t=new Date(),day=new Date(t.getFullYear(),t.getMonth(),t.getDate()),pick=null,n=0;
-for(var i=0;i<F.length;i++){var d=new Date(F[i][3][0],F[i][3][1],F[i][3][2]),k=Math.round((d-day)/864e5);if(k>=0&&k<=40){pick=F[i];n=k;break}}
-if(!pick){el.remove();return}
-document.getElementById('fest2-t').innerHTML=sp(pick[4].map(function(x,i){return pick[2]+' '+(n>1?IN[i](x,n):(n===1?TM[i]+x:TD[i]+x))}));
-var c=document.getElementById('fest2-card');c.href='festival-card.html?f='+pick[0];c.innerHTML=sp(CARD);
-var g=document.getElementById('fest2-page');g.href=pick[1];g.innerHTML=sp(MEAN);el.hidden=false;[[c,'card'],[g,'page']].forEach(function(x){x[0].addEventListener('click',function(){try{gtag('event','banner_click',{festival:pick[0],link:x[1],days_before:n})}catch(e){}})});try{gtag('event','banner_view',{festival:pick[0],days_before:n})}catch(e){}el.setAttribute('aria-label',pick[4][0]);})();</script>
-<!-- /fest-banner -->
 <style id="lang-top-css">
 .hero{position:relative}
 .hero>.lang{position:absolute;left:auto;right:max(12px,env(safe-area-inset-right,0px));top:12px;transform:none;margin:0;z-index:5;
