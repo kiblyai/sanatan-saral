@@ -13,8 +13,10 @@ import storyGame from './games/story.js';
 import spot from './games/spot.js';
 import order from './games/order.js';
 import talk from './games/talk.js';
+import retell from './games/retell.js';
+import paper from './games/paper.js';
 
-const GAMES = { quiz, build, sort, match, meteor, spot, order, talk, story: storyGame };
+const GAMES = { quiz, build, sort, match, meteor, spot, order, talk, retell, paper, story: storyGame };
 const app = document.getElementById('app');
 let cleanup = null;
 let lastResult = null;
@@ -52,7 +54,7 @@ function go(path, replace = false) {
 // Levels open one after another. On book planets every chapter's first level is open,
 // so a child can jump to the chapter being taught in class.
 function isUnlocked(planet, index) {
-  if (index === 0 || store.get().unlockAll) return true;
+  if (index === 0 || planet.exam || store.get().unlockAll) return true; // exam practice: all open
   const level = planet.levels[index];
   const prev = planet.levels[index - 1];
   if (level.rank) return talkRankOpen(level.rank);
@@ -285,6 +287,13 @@ function planet(pid) {
             </div>
             ${levelList(p, (lv) => lv.rank === rank.id)}
           </section>`).join('')
+        : p.groups
+        ? p.groups.map((g) => `
+          <section class="chapter">
+            <div class="ch-head"><div><h2>${g.icon} ${pick(g.title)}</h2>${g.sub ? `<small>${pick(g.sub)}</small>` : ''}</div></div>
+            ${g.tips ? `<details class="exam-tips"><summary>💡 ${t('examTips')}</summary><ul>${pick(g.tips).map((x) => `<li>${x}</li>`).join('')}</ul></details>` : ''}
+            ${levelList(p, (lv) => g.ids.includes(lv.id))}
+          </section>`).join('')
         : p.book
         ? p.chapters.map((ch) => `
           <section class="chapter">
@@ -324,7 +333,7 @@ function levelList(p, keep) {
         const inner = `
           <span class="ln-btn" aria-hidden="true">${open ? lv.icon : '🔒'}</span>
           <span class="ln-label">
-            <small>${lv.ch ? '' : `${t('level')} ${i + 1} · `}<span class="deva">${lv.tag}</span></small>
+            <small>${lv.ch || p.exam ? '' : `${t('level')} ${i + 1} · `}<span class="deva">${lv.tag}</span></small>
             <b>${pick(lv.title)}</b>
             ${lv.type === 'talk' && lv.id === todaysTalk().id ? `<small class="today">⭐ ${t('todayTalk')}</small>` : ''}
             ${open ? starRow(st) : `<small>${t('locked')}</small>`}
@@ -546,7 +555,7 @@ function parents() {
         ${ios ? `<p class="muted">📲 ${t('installIos')}</p>` : ''}
         <button class="btn btn-danger" type="button" data-reset>🗑️ ${t('reset')}</button>
       </div>
-      <p class="fine center">${t('appName')} · ${t('version')} 0.17</p>
+      <p class="fine center">${t('appName')} · ${t('version')} 0.18</p>
     </section>`;
 
   app.querySelectorAll('[data-set]').forEach((el) => {

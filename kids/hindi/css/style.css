@@ -1040,3 +1040,30 @@ button.goal[aria-pressed="true"]::before { content: "✓ "; }
   body { font-size: 20px; }
   .badge-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- Exam prep ---------- */
+.exam-tips { background: var(--paper); color: var(--paper-ink); border: var(--edge); border-radius: 16px; padding: 8px 14px; margin: 6px 0 10px; }
+.exam-tips summary { cursor: pointer; font-weight: 700; }
+.exam-tips ul { margin: 8px 0 4px; padding-left: 20px; }
+.ev-done { margin: 0 0 10px; padding-left: 24px; color: var(--paper-ink); background: var(--go-soft); border-radius: 14px; }
+.ev-done:empty { display: none; }
+.ev-done li { padding: 4px 0; }
+.ev-pool { display: flex; flex-direction: column; gap: 10px; }
+.ev-card { text-align: left; font: inherit; font-size: 1.05rem; line-height: 1.4; background: var(--paper); color: var(--paper-ink);
+  border: var(--edge); border-radius: 14px; padding: 10px 14px; box-shadow: var(--drop); cursor: pointer; }
+.ev-card.bad { background: #ffd6de; animation: shake .35s; }
+.tell-card { text-align: left; gap: 8px; align-items: stretch; }
+.tell-notes { border: 2px dashed var(--paper-muted); border-radius: 12px; padding: 6px 12px; }
+.tell-notes summary { cursor: pointer; font-weight: 700; }
+.tell-notes ol { padding-left: 20px; margin: 6px 0; }
+.tell-notes p { margin: 6px 0; }
+.tell-clock { text-align: center; font-size: 1.1rem; color: var(--paper-muted); }
+.tell-clock b { font-size: 2.4rem; color: var(--paper-ink); font-variant-numeric: tabular-nums; }
+.tell-clock b.late { color: #c9184a; }
+.tick-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.tick { display: flex; flex-direction: column; align-items: flex-start; text-align: left; font: inherit; background: var(--paper);
+  color: var(--paper-ink); border: var(--edge); border-radius: 14px; padding: 10px 14px; cursor: pointer; }
+.tick small { color: var(--paper-muted); }
+.tick[aria-pressed="true"] { background: var(--go-soft); }
+.tick[aria-pressed="true"] b::before { content: '✅ '; }
+.paper-ans { margin-top: 12px; background: var(--go-soft); }

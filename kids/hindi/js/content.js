@@ -4,6 +4,7 @@
 import { CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17, CH18 } from './chapters.js';
 import { B1C1, B1C2, B1C3, B2C1, B2C2, B2C3, B4C1, B4C2, B4C3 } from './books.js';
 import { RANKS, RANK_UNLOCK } from './talk.js';
+import { examPlanet } from './exam.js';
 
 // ---- Matra spelling: e = picture, w = right word, x = three wrong spellings ----
 export const MATRA = [
@@ -247,6 +248,7 @@ export const VACHAN = [
 // ---- Planets and levels ----
 // Book 3 (Savan Hindi Pathmala 3): the warm-up planet plus six planets of book chapters.
 const BOOK3_PLANETS = [
+  examPlanet(VACHAN), // exam practice for chapters 1–6, first so it is easy to find
   {
     id: 'shabd',
     name: { en: 'Planet Shabd', hi: 'शब्द ग्रह' },

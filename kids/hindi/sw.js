@@ -1,6 +1,6 @@
 // Offline support. Network first so a new version shows up straight away;
 // the cache keeps the app playable with no internet.
-const CACHE = 'hsm-v18';
+const CACHE = 'hsm-v19';
 const ASSETS = [
   './',
   'index.html',
@@ -25,6 +25,9 @@ const ASSETS = [
   'js/games/spot.js',
   'js/games/order.js',
   'js/games/talk.js',
+  'js/games/retell.js',
+  'js/games/paper.js',
+  'js/exam.js',
   'fonts/baloo2-devanagari.woff2',
   'fonts/baloo2-latin.woff2',
   'icons/icon.svg',
